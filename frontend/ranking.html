@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080c14">
+    <title>Ranking - Super Trunfo Mauá</title>
+    <link rel="icon" href="IMG/imt-logo.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="CSS/game-core.css">
+    <link rel="stylesheet" href="CSS/style-ranking.css">
+<link rel="stylesheet" href="CSS/chatbot.css">
+</head>
+<body>
+    <div class="page-texture" aria-hidden="true"></div>
+
+    <div class="game-shell">
+        <header class="game-header">
+            <a class="brand" href="index.html">
+                <img src="IMG/imt-logo.png" alt="Logo IMT">
+                <div class="brand-text">
+                    <strong>Instituto Mauá</strong>
+                    <small>Análise e Desenvolvimento de Sistemas</small>
+                </div>
+            </a>
+            <div class="header-actions">
+                <span class="eyebrow">Edição Países</span>
+                <a class="nav-link" href="index.html#login">Entrar</a>
+                <a class="nav-link" href="perfil.html">Meu Perfil</a>
+            </div>
+        </header>
+
+        <main class="ranking-main">
+            <div class="ranking-header">
+                <p class="eyebrow">Classificação Geral</p>
+                <h1>Ranking</h1>
+                <p class="ranking-desc">Melhores jogadores por número de partidas disputadas.</p>
+            </div>
+
+            <!-- Podium Top 3 -->
+            <section class="podium" id="podium" aria-label="Top 3 jogadores" hidden>
+                <div class="podium__slot podium__slot--second">
+                    <div class="podium__medal">2</div>
+                    <div class="podium__name" id="podium-name-2">—</div>
+                    <div class="podium__score" id="podium-score-2">0</div>
+                </div>
+                <div class="podium__slot podium__slot--first">
+                    <div class="podium__medal podium__medal--gold">1</div>
+                    <div class="podium__name" id="podium-name-1">—</div>
+                    <div class="podium__score" id="podium-score-1">0</div>
+                </div>
+                <div class="podium__slot podium__slot--third">
+                    <div class="podium__medal">3</div>
+                    <div class="podium__name" id="podium-name-3">—</div>
+                    <div class="podium__score" id="podium-score-3">0</div>
+                </div>
+            </section>
+
+            <!-- Tabela completa -->
+            <div class="table-container">
+                <table id="ranking-table">
+                    <thead>
+                        <tr>
+                            <th class="col-pos">POS</th>
+                            <th class="col-nome">JOGADOR</th>
+                            <th class="col-partidas">PARTIDAS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ranking-body">
+                    </tbody>
+                </table>
+                <p class="ranking-status" id="ranking-status" role="status" aria-live="polite">Carregando ranking...</p>
+            </div>
+
+            <a href="index.html" class="btn btn-secondary">&larr; Voltar ao início</a>
+        </main>
+
+        <footer class="game-footer">
+            <span>Super Trunfo · Mauá</span>
+            <span>Ranking atualizado em tempo real</span>
+        </footer>
+    </div>
+
+    <script src="/scripts/script-ranking.js"></script>
+<script src="JS/chatbot.js"></script>
+<div vw class="enabled">
+  <div vw-access-button class="active"></div>
+  <div vw-plugin-wrapper>
+    <div class="vw-plugin-top-wrapper"></div>
+  </div>
+</div>
+<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+<script>new window.VLibras.Widget('https://vlibras.gov.br/app');</script>
+</body>
+</html>

@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080c14">
+    <meta name="description" content="Super Trunfo de Países — Jogo de cartas colecionáveis com dados reais de geopolítica mundial.">
+    <title>Super Trunfo Países | Instituto Mauá</title>
+    <link rel="icon" href="IMG/imt-logo.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="CSS/game-core.css">
+    <style>
+        /* Index-specific styles */
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr minmax(320px, 480px);
+            align-items: center;
+            gap: var(--space-2xl);
+            padding: var(--space-2xl) 0;
+            min-height: calc(100vh - 200px);
+        }
+
+        .hero__content h1 {
+            margin-bottom: var(--space-md);
+            background: linear-gradient(135deg, var(--text) 30%, var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero__subtitle {
+            font-family: var(--display);
+            font-size: clamp(20px, 3vw, 28px);
+            font-style: italic;
+            color: var(--text-secondary);
+            margin-bottom: var(--space-lg);
+        }
+
+        .hero__desc {
+            max-width: 440px;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: var(--space-xl);
+        }
+
+        .hero__actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-md);
+            margin-bottom: var(--space-2xl);
+        }
+
+        .hero__btn {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            min-width: 200px;
+            padding: var(--space-md) var(--space-lg);
+            border-radius: 14px;
+            transition: all var(--duration-normal) var(--ease-out);
+        }
+
+        .hero__btn-primary {
+            background: linear-gradient(135deg, var(--gold), #c49a40);
+            color: #0a0e16;
+            box-shadow: 0 8px 32px rgba(212, 175, 96, 0.3);
+        }
+
+        .hero__btn-primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 48px rgba(212, 175, 96, 0.4);
+        }
+
+        .hero__btn-secondary {
+            border: 1px solid var(--line-strong);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .hero__btn-secondary:hover {
+            border-color: var(--gold);
+            background: var(--gold-dim);
+        }
+
+        .hero__btn-label {
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            opacity: 0.7;
+        }
+
+        .hero__btn-title {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .hero__stats {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: 0.08em;
+        }
+
+        /* Continuous showcase of the complete country deck */
+        .hero__showcase {
+            position: relative;
+            height: 440px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(212, 175, 96, 0.06), rgba(255, 255, 255, 0.015));
+            -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+        }
+
+        .hero__showcase::before,
+        .hero__showcase::after {
+            position: absolute;
+            z-index: 2;
+            top: 0;
+            bottom: 0;
+            width: 36px;
+            content: "";
+            pointer-events: none;
+        }
+
+        .hero__showcase::before {
+            left: 0;
+            background: linear-gradient(90deg, var(--ink), transparent);
+        }
+
+        .hero__showcase::after {
+            right: 0;
+            background: linear-gradient(270deg, var(--ink), transparent);
+        }
+
+        .country-carousel__track {
+            display: flex;
+            width: max-content;
+            height: 100%;
+            animation: country-carousel-scroll var(--carousel-duration, 60s) linear infinite;
+            will-change: transform;
+        }
+
+        .country-carousel__group {
+            display: flex;
+            flex: none;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 16px;
+        }
+
+        .country-carousel__group[aria-hidden="true"] {
+            pointer-events: none;
+        }
+
+        .country-carousel .country-card {
+            flex: 0 0 230px;
+            width: 230px;
+            min-height: 0;
+            overflow: hidden;
+            border-color: rgba(212, 175, 96, 0.28);
+            border-radius: 16px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
+            transition: transform var(--duration-normal) var(--ease-out), border-color var(--duration-normal) ease, box-shadow var(--duration-normal) ease;
+        }
+
+        .country-carousel .country-card:hover {
+            z-index: 1;
+            transform: translateY(-5px) scale(1.015);
+            border-color: var(--gold);
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42), 0 0 24px var(--gold-dim);
+        }
+
+        .country-carousel .country-card__photo {
+            height: 136px;
+        }
+
+        .country-carousel .country-card__photo-placeholder {
+            display: grid;
+            width: 100%;
+            height: 100%;
+            place-items: center;
+            background: radial-gradient(circle at 50% 30%, var(--gold-dim), var(--ink-raised));
+            color: var(--gold);
+            font: 700 48px var(--display);
+        }
+
+        .country-carousel .country-card__body {
+            padding: 14px;
+        }
+
+        .country-carousel .country-card__name {
+            min-height: 44px;
+            margin-bottom: 10px;
+            font-size: 19px;
+        }
+
+        .country-carousel .attribute-row {
+            padding: 7px 9px;
+        }
+
+        .country-carousel .attribute-row__label,
+        .country-carousel .attribute-row__value {
+            font-size: 10px;
+        }
+
+        .country-carousel .country-card__flag {
+            position: absolute;
+            z-index: 1;
+            top: 12px;
+            right: 12px;
+            width: 38px;
+            height: 26px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 4px;
+            object-fit: cover;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+        }
+
+        .country-carousel__status {
+            display: grid;
+            height: 100%;
+            min-width: 100%;
+            place-items: center;
+            padding: 24px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        @keyframes country-carousel-scroll {
+            to { transform: translateX(-50%); }
+        }
+
+        /* Account actions in header */
+        .account-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gold);
+        }
+
+        /* Login dialog */
+        .login-dialog {
+            width: min(420px, calc(100% - 32px));
+        }
+
+        .login-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 24px;
+            transition: all var(--duration-fast) ease;
+        }
+
+        .login-close:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text);
+        }
+
+        .login-message {
+            margin-top: var(--space-sm);
+            color: var(--danger);
+            font-size: 13px;
+        }
+
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr;
+                gap: var(--space-xl);
+                padding: var(--space-lg) 0;
+                min-height: auto;
+            }
+
+            .hero__showcase {
+                height: 410px;
+                order: -1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero__actions { flex-direction: column; }
+            .hero__btn { width: 100%; }
+            .hero__showcase { height: 390px; }
+            .country-carousel .country-card { flex-basis: 210px; width: 210px; }
+            .country-carousel .country-card__photo { height: 122px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .country-carousel__track { animation: none; }
+        }
+
+        /* === CARROSSEL 3D DE CRIADORES === */
+        .creators-section {
+            padding: var(--space-2xl) 0;
+            margin-top: var(--space-xl);
+            border-top: 1px solid var(--line);
+            overflow: visible;
+        }
+
+        .creators-section__header {
+            text-align: center;
+            margin-bottom: var(--space-2xl);
+        }
+
+        .creators-section__header h2 {
+            font-family: var(--display);
+            font-size: clamp(28px, 4vw, 40px);
+            margin-top: var(--space-sm);
+            color: var(--text);
+        }
+
+        .creators-section__header p {
+            color: var(--muted);
+            font-size: 15px;
+            margin-top: var(--space-sm);
+        }
+
+        .carousel-wrapper {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: var(--space-xl) var(--space-xl);
+        }
+
+        .carousel-stage {
+            position: relative;
+            height: 420px;
+            perspective: 1200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .creator-card {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-xl) var(--space-lg);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: linear-gradient(160deg, var(--surface-raised), var(--ink-raised));
+            text-align: center;
+            width: 300px;
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-origin: center bottom;
+            backface-visibility: hidden;
+            will-change: transform, opacity;
+        }
+
+        /* Estados posicionais do carrossel 3D */
+        .creator-card[data-position="center"] {
+            transform: translateX(0) translateZ(0) scale(1);
+            opacity: 1;
+            z-index: 5;
+            border-color: var(--gold);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4), 0 0 40px var(--gold-dim);
+        }
+
+        .creator-card[data-position="left"] {
+            transform: translateX(-280px) translateZ(-120px) rotateY(12deg) scale(0.82);
+            opacity: 0.55;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .creator-card[data-position="right"] {
+            transform: translateX(280px) translateZ(-120px) rotateY(-12deg) scale(0.82);
+            opacity: 0.55;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .creator-card[data-position="hidden-left"] {
+            transform: translateX(-480px) translateZ(-200px) rotateY(20deg) scale(0.65);
+            opacity: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .creator-card[data-position="hidden-right"] {
+            transform: translateX(480px) translateZ(-200px) rotateY(-20deg) scale(0.65);
+            opacity: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .creator-card__photo {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            border: 3px solid var(--line-strong);
+            overflow: hidden;
+            background: var(--surface);
+            display: grid;
+            place-items: center;
+            transition: border-color var(--duration-normal) ease, box-shadow var(--duration-normal) ease;
+            flex-shrink: 0;
+        }
+
+        .creator-card[data-position="center"] .creator-card__photo {
+            border-color: var(--gold);
+            box-shadow: 0 0 24px var(--gold-dim);
+        }
+
+        .creator-card__photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .creator-card__photo-placeholder {
+            font-family: var(--display);
+            font-size: 44px;
+            font-weight: 700;
+            color: var(--gold);
+            opacity: 0.7;
+        }
+
+        .creator-card__name {
+            font-family: var(--display);
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--text);
+        }
+
+        .creator-card__ra {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: 0.06em;
+        }
+
+        .creator-card__linkedin {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border: 1px solid var(--line-strong);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all var(--duration-fast) ease;
+            margin-top: var(--space-sm);
+        }
+
+        .creator-card[data-position="center"] .creator-card__linkedin:hover {
+            border-color: #0A66C2;
+            background: rgba(10, 102, 194, 0.12);
+            color: #0A66C2;
+        }
+
+        .creator-card__linkedin svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        /* Carousel navigation arrows */
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 1px solid var(--line-strong);
+            background: var(--surface-raised);
+            color: var(--text);
+            font-size: 22px;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            transition: all var(--duration-fast) ease;
+            z-index: 20;
+        }
+
+        .carousel-btn:hover {
+            border-color: var(--gold);
+            background: var(--gold-dim);
+            color: var(--gold);
+        }
+
+        .carousel-btn--prev { left: var(--space-lg); }
+        .carousel-btn--next { right: var(--space-lg); }
+
+        /* Carousel dots */
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: var(--space-lg);
+        }
+
+        .carousel-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 1px solid var(--line-strong);
+            background: transparent;
+            cursor: pointer;
+            transition: all var(--duration-fast) ease;
+            padding: 0;
+        }
+
+        .carousel-dot.active {
+            background: var(--gold);
+            border-color: var(--gold);
+            transform: scale(1.3);
+            box-shadow: 0 0 10px var(--gold-dim);
+        }
+
+        .carousel-dot:hover:not(.active) {
+            border-color: var(--gold);
+            background: var(--gold-dim);
+        }
+
+        @media (max-width: 900px) {
+            .carousel-stage { height: 380px; }
+            .creator-card { width: 260px; }
+            .creator-card[data-position="left"] { transform: translateX(-200px) translateZ(-80px) rotateY(10deg) scale(0.78); }
+            .creator-card[data-position="right"] { transform: translateX(200px) translateZ(-80px) rotateY(-10deg) scale(0.78); }
+            .creator-card[data-position="hidden-left"] { transform: translateX(-360px) translateZ(-160px) scale(0.6); opacity: 0; }
+            .creator-card[data-position="hidden-right"] { transform: translateX(360px) translateZ(-160px) scale(0.6); opacity: 0; }
+            .creator-card__photo { width: 110px; height: 110px; }
+        }
+
+        @media (max-width: 640px) {
+            .carousel-wrapper { overflow-x: clip; }
+            .carousel-stage { height: 360px; }
+            .creator-card { width: 240px; padding: var(--space-lg) var(--space-md); }
+            .creator-card[data-position="left"] { transform: translateX(-140px) translateZ(-60px) rotateY(8deg) scale(0.75); opacity: 0.4; }
+            .creator-card[data-position="right"] { transform: translateX(140px) translateZ(-60px) rotateY(-8deg) scale(0.75); opacity: 0.4; }
+            .creator-card[data-position="hidden-left"],
+            .creator-card[data-position="hidden-right"] { opacity: 0; transform: scale(0.5); }
+            .carousel-btn { width: 38px; height: 38px; font-size: 18px; }
+            .carousel-btn--prev { left: var(--space-sm); }
+            .carousel-btn--next { right: var(--space-sm); }
+            .creator-card__photo { width: 100px; height: 100px; }
+            .creator-card__name { font-size: 17px; }
+        }
+
+        @media (max-width: 400px) {
+            .carousel-stage { height: 340px; }
+            .creator-card { width: 220px; }
+            .creator-card[data-position="left"],
+            .creator-card[data-position="right"] { opacity: 0.25; }
+            .creator-card__photo { width: 88px; height: 88px; }
+            .creator-card__photo-placeholder { font-size: 32px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .creator-card { transition: none; }
+            .carousel-dot, .carousel-btn { transition: none; }
+        }
+
+    </style>
+<link rel="stylesheet" href="CSS/chatbot.css">
+</head>
+<body>
+    <div class="page-texture" aria-hidden="true"></div>
+
+    <div class="game-shell">
+        <header class="game-header">
+            <a class="brand" href="index.html">
+                <img src="IMG/imt-logo.png" alt="Logo IMT">
+                <div class="brand-text">
+                    <strong>Instituto Mauá</strong>
+                    <small>Análise e Desenvolvimento de Sistemas</small>
+                </div>
+            </a>
+            <div class="header-actions">
+                <span id="account-name" class="account-name" hidden></span>
+                <button id="account-login" class="nav-link" type="button">Entrar</button>
+                <button id="account-logout" class="nav-link" type="button" hidden>Sair</button>
+            </div>
+        </header>
+
+        <main class="hero">
+            <div class="hero__content">
+                <p class="eyebrow">Edição Países · 2026</p>
+                <h1>SUPER TRUNFO</h1>
+                <p class="hero__subtitle">Quem tem a carta mais forte?</p>
+                <p class="hero__desc">
+                    Compare território, população, PIB, armamento e soft power de países reais.
+                    Estratégia, dados e geopolítica em um jogo de cartas colecionáveis.
+                </p>
+
+                <div class="hero__actions">
+                    <a href="super-trunfo.html" class="hero__btn hero__btn-primary">
+                        <span class="hero__btn-label">Single Player</span>
+                        <span class="hero__btn-title">Iniciar Partida →</span>
+                    </a>
+                    <a href="multiplayer.html" class="hero__btn hero__btn-secondary">
+                        <span class="hero__btn-label">Até 4 Jogadores</span>
+                        <span class="hero__btn-title">Sala Online →</span>
+                    </a>
+                    <a href="ranking.html" class="hero__btn hero__btn-secondary">
+                        <span class="hero__btn-label">Classificação</span>
+                        <span class="hero__btn-title">Ranking →</span>
+                    </a>
+                </div>
+
+                <p class="hero__stats"><span id="country-total">PAÍSES</span> · DADOS REAIS · BANCO MUNDIAL 2024</p>
+            </div>
+
+            <section class="hero__showcase country-carousel" id="country-carousel" aria-label="Carrossel automático com cartas de todos os países">
+                <div class="country-carousel__track" id="country-track" aria-live="off">
+                    <p class="country-carousel__status">Carregando cartas dos países...</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Seção Criadores — Carrossel -->
+        <section class="creators-section" aria-label="Equipe de desenvolvimento">
+            <div class="creators-section__header">
+                <p class="eyebrow">Desenvolvimento</p>
+                <h2>Criadores do Projeto</h2>
+                <p>Alunos de Análise e Desenvolvimento de Sistemas — Instituto Mauá de Tecnologia</p>
+            </div>
+
+            <div class="carousel-wrapper" id="creators-carousel" role="region" aria-roledescription="carrossel" aria-label="Integrantes da equipe">
+                <button class="carousel-btn carousel-btn--prev" type="button" aria-label="Integrante anterior">&#8249;</button>
+                <div class="carousel-stage" id="carousel-stage">
+                    <!-- Cards inseridos dinamicamente via JS em ordem alfabética -->
+                </div>
+                <button class="carousel-btn carousel-btn--next" type="button" aria-label="Próximo integrante">&#8250;</button>
+                <div class="carousel-dots" id="carousel-dots" role="tablist" aria-label="Navegação do carrossel"></div>
+            </div>
+        </section>
+
+        <footer class="game-footer">
+            <span>Área · População · PIB · Armamento · Soft Power</span>
+            <span>Banco Mundial · Brand Finance 2026</span>
+        </footer>
+    </div>
+
+    <dialog class="login-dialog" id="login-dialog" aria-labelledby="login-title">
+        <form class="login-form" id="login-form" style="position: relative;">
+            <button class="login-close" id="login-close" type="button" aria-label="Fechar">×</button>
+            <p class="dialog__eyebrow">Super Trunfo · Mauá</p>
+            <h2 class="dialog__title" id="login-title">Bem-vindo de volta</h2>
+            <p class="dialog__desc">Entre para registrar suas partidas e aparecer no ranking.</p>
+
+            <div class="form-group">
+                <label class="form-label" for="login-name">Login</label>
+                <input class="form-input" id="login-name" name="login" autocomplete="username" maxlength="64" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="login-password">Senha</label>
+                <input class="form-input" id="login-password" name="senha" type="password" autocomplete="current-password" maxlength="256" required>
+            </div>
+
+            <p class="login-message" id="login-message" role="alert" hidden></p>
+
+            <button class="btn btn-primary" id="login-submit" type="submit" style="width: 100%;">Entrar</button>
+        </form>
+    </dialog>
+
+    <script src="/scripts/auth-client.js"></script>
+    <script>
+    (function() {
+        var stage = document.getElementById("carousel-stage");
+        var dotsContainer = document.getElementById("carousel-dots");
+        var wrapper = document.getElementById("creators-carousel");
+        if (!stage || !dotsContainer || !wrapper) return;
+
+        // Dados dos desenvolvedores (apenas dados existentes no projeto)
+        var desenvolvedores = [
+            { nome: "Enrico Gouvea Ferrão Molnar", foto: "IMG/Enrico Gouvea.png", linkedin: "https://www.linkedin.com/in/enrico-ferr%C3%A3o/" },
+            { nome: "Enzo Palhares", foto: "IMG/Enzo Palhares.png", linkedin: "https://www.linkedin.com/in/enzo-palhares-alcalde-0a2a9642b/" },
+            { nome: "Gabriel Santos Diogenes", foto: "IMG/gabriel Diogenes.jpg", linkedin: "https://www.linkedin.com/in/gabriel-diógenes-25b7b32b7?utm_source=share_via&utm_content=profile&utm_medium=member_ios" },
+            { nome: "Pedro RS. Nunes", foto: "", linkedin: "https://www.linkedin.com/in/pedro-raul-santos-nunes-1a45b42b6/" }
+        ];
+
+        // Ordenar alfabeticamente por nome usando localeCompare pt-BR
+        desenvolvedores.sort(function(a, b) {
+            return a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" });
+        });
+
+        var total = desenvolvedores.length;
+        var current = 0;
+        var autoTimer = null;
+        var isPaused = false;
+        var prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var AUTO_INTERVAL = 4500;
+        var cards = [];
+        var dots = [];
+
+        // Ícone SVG do LinkedIn
+        var linkedinIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>';
+
+        // Renderizar cards
+        stage.innerHTML = desenvolvedores.map(function(dev, i) {
+            var fotoHtml = dev.foto
+                ? '<img src="' + dev.foto + '" alt="Foto de ' + dev.nome + '" loading="lazy">'
+                : '<span class="creator-card__photo-placeholder">' + dev.nome.charAt(0) + '</span>';
+            return '<article class="creator-card" data-index="' + i + '" data-position="hidden-right" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' de ' + total + '">' +
+                '<div class="creator-card__photo">' + fotoHtml + '</div>' +
+                '<h3 class="creator-card__name">' + dev.nome + '</h3>' +
+                '<span class="creator-card__ra">ADS — IMT</span>' +
+                '<a class="creator-card__linkedin" href="' + dev.linkedin + '" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn de ' + dev.nome + '">' +
+                    linkedinIcon + ' LinkedIn' +
+                '</a>' +
+            '</article>';
+        }).join("");
+
+        cards = Array.from(stage.querySelectorAll(".creator-card"));
+
+        // Criar dots
+        dotsContainer.innerHTML = "";
+        desenvolvedores.forEach(function(_, i) {
+            var dot = document.createElement("button");
+            dot.className = "carousel-dot" + (i === 0 ? " active" : "");
+            dot.type = "button";
+            dot.setAttribute("role", "tab");
+            dot.setAttribute("aria-label", "Ir para " + desenvolvedores[i].nome);
+            dot.setAttribute("aria-selected", i === 0 ? "true" : "false");
+            dot.addEventListener("click", function() { goTo(i); resetAuto(); });
+            dotsContainer.appendChild(dot);
+        });
+        dots = Array.from(dotsContainer.querySelectorAll(".carousel-dot"));
+
+        function getPosition(index, activeIndex) {
+            var offset = index - activeIndex;
+            if (offset > Math.floor(total / 2)) offset -= total;
+            if (offset < -Math.floor(total / 2)) offset += total;
+            if (offset === 0) return "center";
+            if (offset === -1) return "left";
+            if (offset === 1) return "right";
+            if (offset < -1) return "hidden-left";
+            return "hidden-right";
+        }
+
+        function goTo(index) {
+            if (index < 0) index = total - 1;
+            if (index >= total) index = 0;
+            current = index;
+
+            cards.forEach(function(card, i) {
+                var pos = getPosition(i, current);
+                card.setAttribute("data-position", pos);
+                card.setAttribute("aria-label", (i + 1) + " de " + total + (pos === "center" ? ", ativo" : ""));
+            });
+
+            dots.forEach(function(d, i) {
+                d.classList.toggle("active", i === current);
+                d.setAttribute("aria-selected", i === current ? "true" : "false");
+            });
+        }
+
+        function next() { goTo(current + 1); }
+        function prev() { goTo(current - 1); }
+
+        // Setas
+        var prevBtn = wrapper.querySelector(".carousel-btn--prev");
+        var nextBtn = wrapper.querySelector(".carousel-btn--next");
+        if (prevBtn) prevBtn.addEventListener("click", function() { prev(); resetAuto(); });
+        if (nextBtn) nextBtn.addEventListener("click", function() { next(); resetAuto(); });
+
+        // Auto-play
+        function startAuto() {
+            if (prefersReducedMotion || isPaused) return;
+            stopAuto();
+            autoTimer = setInterval(next, AUTO_INTERVAL);
+        }
+
+        function stopAuto() {
+            if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+        }
+
+        function resetAuto() { stopAuto(); startAuto(); }
+
+        // Pause on hover/focus
+        wrapper.addEventListener("mouseenter", function() { isPaused = true; stopAuto(); });
+        wrapper.addEventListener("mouseleave", function() { isPaused = false; startAuto(); });
+        wrapper.addEventListener("focusin", function() { isPaused = true; stopAuto(); });
+        wrapper.addEventListener("focusout", function() { isPaused = false; startAuto(); });
+
+        // Touch/swipe
+        var touchStartX = 0;
+        var touchEndX = 0;
+        var isSwiping = false;
+
+        stage.addEventListener("touchstart", function(e) {
+            touchStartX = e.changedTouches[0].screenX;
+            isSwiping = true;
+            isPaused = true;
+            stopAuto();
+        }, { passive: true });
+
+        stage.addEventListener("touchmove", function(e) {
+            if (!isSwiping) return;
+            touchEndX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        stage.addEventListener("touchend", function() {
+            if (!isSwiping) return;
+            isSwiping = false;
+            var diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) next(); else prev();
+            }
+            isPaused = false;
+            startAuto();
+        });
+
+        // Keyboard
+        wrapper.addEventListener("keydown", function(e) {
+            if (e.key === "ArrowLeft") { prev(); resetAuto(); e.preventDefault(); }
+            if (e.key === "ArrowRight") { next(); resetAuto(); e.preventDefault(); }
+        });
+
+        // Iniciar
+        goTo(0);
+        startAuto();
+    })();
+    </script>
+
+    <script src="JS/country-photos.js"></script>
+    <script>
+    (async function() {
+        var track = document.getElementById("country-track");
+        var total = document.getElementById("country-total");
+        if (!track) return;
+
+        function formatarValor(valor, chave) {
+            if (valor == null || !Number.isFinite(Number(valor))) return "—";
+            valor = Number(valor);
+            if (chave === "softPower") return valor.toFixed(1) + "/100";
+            if (chave === "pib") {
+                if (valor >= 1e12) return "US$ " + (valor / 1e12).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " tri";
+                if (valor >= 1e9) return "US$ " + (valor / 1e9).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " bi";
+                if (valor >= 1e6) return "US$ " + (valor / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 0 }) + " mi";
+                return "US$ " + valor.toLocaleString("pt-BR");
+            }
+            if (chave === "populacao") return new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(valor);
+            if (chave === "area") return valor.toLocaleString("pt-BR") + " km²";
+            if (chave === "tropas") return valor.toLocaleString("pt-BR");
+            return String(valor);
+        }
+
+        function criarCartaPais(pais) {
+            var nome = pais.nome || "País";
+            var card = document.createElement("article");
+            card.className = "country-card";
+            card.setAttribute("role", "listitem");
+            card.setAttribute("aria-label", nome);
+
+            var photo = document.createElement("div");
+            photo.className = "country-card__photo";
+            var photoPath = window.COUNTRY_PHOTOS && window.COUNTRY_PHOTOS[pais.codigo];
+            if (photoPath) {
+                var image = document.createElement("img");
+                image.src = photoPath;
+                image.alt = "Fotografia de " + nome;
+                image.loading = "eager";
+                image.addEventListener("error", function() {
+                    image.remove();
+                    var placeholder = document.createElement("span");
+                    placeholder.className = "country-card__photo-placeholder";
+                    placeholder.textContent = nome.charAt(0);
+                    photo.prepend(placeholder);
+                }, { once: true });
+                photo.appendChild(image);
+            } else {
+                var placeholder = document.createElement("span");
+                placeholder.className = "country-card__photo-placeholder";
+                placeholder.textContent = nome.charAt(0);
+                photo.appendChild(placeholder);
+            }
+
+            var overlay = document.createElement("div");
+            overlay.className = "country-card__photo-overlay";
+            photo.appendChild(overlay);
+            if (pais.bandeira && typeof getFlagUrl === "function") {
+                var flag = document.createElement("img");
+                flag.className = "country-card__flag";
+                flag.src = getFlagUrl(pais.bandeira);
+                flag.alt = "Bandeira de " + nome;
+                flag.loading = "lazy";
+                flag.addEventListener("error", function() { flag.remove(); }, { once: true });
+                photo.appendChild(flag);
+            }
+            var ranking = document.createElement("span");
+            ranking.className = "country-card__ranking";
+            ranking.textContent = pais.ranking == null ? "—" : String(pais.ranking);
+            photo.appendChild(ranking);
+
+            var body = document.createElement("div");
+            body.className = "country-card__body";
+            var region = document.createElement("p");
+            region.className = "country-card__region";
+            region.textContent = pais.regiao || "Mundo";
+            var title = document.createElement("h3");
+            title.className = "country-card__name";
+            title.textContent = nome;
+            var attributes = document.createElement("div");
+            attributes.className = "country-card__attributes";
+            [
+                ["Território", "area"],
+                ["População", "populacao"],
+                ["PIB", "pib"],
+                ["Soft Power", "softPower"]
+            ].forEach(function(indicador) {
+                var row = document.createElement("div");
+                row.className = "attribute-row";
+                var label = document.createElement("span");
+                label.className = "attribute-row__label";
+                label.textContent = indicador[0];
+                var value = document.createElement("span");
+                value.className = "attribute-row__value";
+                value.textContent = formatarValor(pais[indicador[1]], indicador[1]);
+                row.append(label, value);
+                attributes.appendChild(row);
+            });
+            body.append(region, title, attributes);
+            card.append(photo, body);
+            return card;
+        }
+
+        function criarGrupo(listaPaises, duplicado) {
+            var group = document.createElement("div");
+            group.className = "country-carousel__group";
+            group.setAttribute("role", "list");
+            if (duplicado) group.setAttribute("aria-hidden", "true");
+            listaPaises.forEach(function(pais) {
+                group.appendChild(criarCartaPais(pais));
+            });
+            return group;
+        }
+
+        try {
+            var resposta = await fetch("/api/baralho");
+            if (!resposta.ok) {
+                var erro = await resposta.json().catch(function() { return {}; });
+                throw new Error(erro.erro || "O servidor não conseguiu carregar o baralho.");
+            }
+            var paises = await resposta.json();
+            if (!Array.isArray(paises) || paises.length === 0) {
+                throw new Error("Nenhum país cadastrado no banco de dados.");
+            }
+
+            var grupoPrincipal = criarGrupo(paises, false);
+            var grupoRepetido = criarGrupo(paises, true);
+            track.replaceChildren(grupoPrincipal, grupoRepetido);
+            track.style.setProperty("--carousel-duration", Math.max(30, grupoPrincipal.getBoundingClientRect().width / 105) + "s");
+            if (total) total.textContent = paises.length + " PAÍSES";
+        } catch (erro) {
+            console.error("[CountryCarousel] Não foi possível carregar as cartas:", erro);
+            track.replaceChildren();
+            var status = document.createElement("p");
+            status.className = "country-carousel__status";
+            status.textContent = erro.message || "Não foi possível carregar as cartas.";
+            track.appendChild(status);
+        }
+    })();
+    </script>
+
+<script src="JS/chatbot.js"></script>
+<div vw class="enabled">
+  <div vw-access-button class="active"></div>
+  <div vw-plugin-wrapper>
+    <div class="vw-plugin-top-wrapper"></div>
+  </div>
+</div>
+<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+<script>new window.VLibras.Widget('https://vlibras.gov.br/app');</script>
+</body>
+</html>

@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080c14">
+    <title>Painel de Progressão - Super Trunfo Mauá</title>
+    <link rel="icon" href="IMG/imt-logo.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="CSS/game-core.css">
+    <style>
+        .progressao-shell {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: var(--space-xl) var(--space-md);
+        }
+
+        /* === TABS DE NAVEGAÇÃO === */
+        .tabs-nav {
+            display: flex;
+            gap: 4px;
+            overflow-x: auto;
+            padding-bottom: var(--space-sm);
+            margin-bottom: var(--space-lg);
+            border-bottom: 1px solid var(--line);
+            scrollbar-width: none;
+        }
+        .tabs-nav::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            flex-shrink: 0;
+            padding: 10px 18px;
+            border-radius: 10px 10px 0 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            background: transparent;
+            border: 1px solid transparent;
+            border-bottom: none;
+            transition: all var(--duration-fast) ease;
+            white-space: nowrap;
+        }
+        .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+        .tab-btn.active {
+            color: var(--gold);
+            background: var(--surface-raised);
+            border-color: var(--line);
+        }
+
+        .tab-panel { display: none; animation: fade-in var(--duration-normal) ease both; }
+        .tab-panel.active { display: block; }
+
+        /* === PAINEL GENÉRICO === */
+        .panel-card {
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: linear-gradient(145deg, var(--surface-raised), var(--ink-raised));
+            padding: clamp(20px, 3vw, 32px);
+            box-shadow: 0 16px 48px rgba(0,0,0,0.25);
+            margin-bottom: var(--space-lg);
+        }
+        .panel-title {
+            font-family: var(--display);
+            font-size: 22px;
+            margin-bottom: var(--space-lg);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .panel-title__icon {
+            width: 36px; height: 36px;
+            display: grid; place-items: center;
+            border-radius: 10px;
+            background: var(--gold-dim);
+            color: var(--gold);
+            font-size: 18px;
+        }
+
+        /* === CONQUISTAS === */
+        .conquistas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: var(--space-md);
+        }
+        .conquista-card {
+            padding: var(--space-md);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.02);
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            transition: all var(--duration-fast) ease;
+        }
+        .conquista-card.desbloqueada {
+            border-color: var(--gold);
+            background: var(--gold-dim);
+        }
+        .conquista-card.bloqueada { opacity: 0.5; }
+        .conquista-icon {
+            width: 40px; height: 40px; flex-shrink: 0;
+            display: grid; place-items: center;
+            border-radius: 10px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            font-size: 20px;
+        }
+        .conquista-card.desbloqueada .conquista-icon {
+            background: var(--gold);
+            color: var(--ink);
+            border-color: var(--gold);
+        }
+        .conquista-info h4 { font-size: 14px; margin-bottom: 4px; }
+        .conquista-info p { font-size: 12px; color: var(--muted); line-height: 1.4; }
+        .conquista-recompensa {
+            margin-top: 6px;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--gold);
+        }
+        .conquista-data {
+            margin-top: 4px;
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--muted);
+        }
+
+        /* === MISSÕES === */
+        .missoes-section { margin-bottom: var(--space-xl); }
+        .missoes-section h3 {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: var(--space-md);
+        }
+        .missao-item {
+            padding: var(--space-md);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.02);
+            margin-bottom: var(--space-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+        .missao-item.concluida { border-color: var(--success); background: rgba(74,173,139,0.08); }
+        .missao-progress {
+            flex: 1;
+        }
+        .missao-desc { font-size: 13px; margin-bottom: 6px; }
+        .missao-bar {
+            width: 100%; height: 6px;
+            border-radius: 3px;
+            background: rgba(255,255,255,0.08);
+            overflow: hidden;
+        }
+        .missao-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: var(--gold);
+            transition: width 0.4s ease;
+        }
+        .missao-item.concluida .missao-bar-fill { background: var(--success); }
+        .missao-meta {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+        .missao-xp {
+            font-family: var(--mono);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--gold);
+            flex-shrink: 0;
+        }
+        .btn-resgatar {
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--success);
+            color: var(--ink);
+            border: none;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .btn-resgatar:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* === COLEÇÃO DE CARTAS === */
+        .colecao-filtros {
+            display: flex;
+            gap: var(--space-sm);
+            flex-wrap: wrap;
+            margin-bottom: var(--space-lg);
+        }
+        .filtro-btn {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            border: 1px solid var(--line);
+            color: var(--muted);
+            background: transparent;
+            cursor: pointer;
+            transition: all var(--duration-fast) ease;
+        }
+        .filtro-btn:hover, .filtro-btn.active {
+            border-color: var(--gold);
+            color: var(--gold);
+            background: var(--gold-dim);
+        }
+        .colecao-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: var(--space-md);
+        }
+        .carta-colecao {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--surface);
+            overflow: hidden;
+            text-align: center;
+            padding: var(--space-md);
+            transition: all var(--duration-fast) ease;
+        }
+        .carta-colecao.desbloqueada { border-color: var(--gold); }
+        .carta-colecao.bloqueada { opacity: 0.35; filter: grayscale(1); }
+        .carta-colecao:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+        .carta-raridade {
+            font-family: var(--mono);
+            font-size: 8px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+        .raridade-comum { background: rgba(255,255,255,0.08); color: var(--muted); }
+        .raridade-rara { background: rgba(74,173,139,0.2); color: var(--player); }
+        .raridade-lendaria { background: var(--gold-dim); color: var(--gold); }
+        .carta-nome { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+        .carta-tipo { font-size: 10px; color: var(--muted); }
+        .carta-historica { color: var(--warning); }
+
+        /* === AMIGOS === */
+        .amigos-header {
+            display: flex;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+            align-items: end;
+        }
+        .amigos-header .form-group { flex: 1; margin-bottom: 0; }
+        .amigo-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.02);
+            margin-bottom: var(--space-sm);
+        }
+        .amigo-avatar {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            display: grid; place-items: center;
+            font-size: 18px;
+            position: relative;
+        }
+        .amigo-status {
+            position: absolute;
+            bottom: 0; right: 0;
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            border: 2px solid var(--surface);
+        }
+        .amigo-status.online { background: var(--success); }
+        .amigo-status.offline { background: var(--muted); }
+        .amigo-info { flex: 1; }
+        .amigo-nome { font-size: 14px; font-weight: 600; }
+        .amigo-nivel { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+        .amigo-acoes { display: flex; gap: 6px; }
+        .btn-convite {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            border: 1px solid var(--line);
+            color: var(--text-secondary);
+            background: transparent;
+            cursor: pointer;
+        }
+        .btn-convite:hover { border-color: var(--gold); color: var(--gold); }
+        .btn-remover {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            border: 1px solid var(--line);
+            color: var(--danger);
+            background: transparent;
+            cursor: pointer;
+        }
+        .btn-remover:hover { border-color: var(--danger); background: rgba(199,107,92,0.1); }
+        .solicitacao-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            border: 1px solid var(--gold);
+            border-radius: 12px;
+            background: var(--gold-dim);
+            margin-bottom: var(--space-sm);
+        }
+        .solicitacao-acoes { display: flex; gap: 6px; }
+        .btn-aceitar {
+            padding: 6px 14px; border-radius: 8px; font-size: 11px; font-weight: 700;
+            background: var(--success); color: var(--ink); border: none; cursor: pointer;
+        }
+        .btn-recusar {
+            padding: 6px 14px; border-radius: 8px; font-size: 11px; font-weight: 600;
+            border: 1px solid var(--line); color: var(--muted); background: transparent; cursor: pointer;
+        }
+
+        /* === LEADERBOARDS === */
+        .leaderboard-tabs {
+            display: flex; gap: 4px; margin-bottom: var(--space-lg); flex-wrap: wrap;
+        }
+        .lb-tab {
+            padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 600;
+            border: 1px solid var(--line); color: var(--muted); background: transparent; cursor: pointer;
+        }
+        .lb-tab.active { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
+        .lb-table {
+            width: 100%; border-collapse: collapse;
+        }
+        .lb-table th {
+            font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--muted); text-align: left;
+            padding: 8px 12px; border-bottom: 1px solid var(--line);
+        }
+        .lb-table td {
+            padding: 12px; border-bottom: 1px solid var(--line); font-size: 13px;
+        }
+        .lb-pos { font-family: var(--mono); font-weight: 700; color: var(--gold); width: 40px; }
+        .lb-pos.top1 { color: #ffd700; }
+        .lb-pos.top2 { color: #c0c0c0; }
+        .lb-pos.top3 { color: #cd7f32; }
+        .lb-nome { font-weight: 600; }
+        .lb-valor { font-family: var(--mono); font-weight: 600; color: var(--text); }
+
+                .btn-favorito {
+            background: transparent; border: none; font-size: 18px; cursor: pointer;
+            color: var(--muted); transition: color var(--duration-fast) ease;
+        }
+        .btn-favorito.favoritado { color: var(--gold); }
+        .btn-assistir {
+            padding: 6px 14px; border-radius: 8px; font-size: 11px; font-weight: 600;
+            border: 1px solid var(--line); color: var(--text-secondary); background: transparent; cursor: pointer;
+        }
+        .btn-assistir:hover { border-color: var(--gold); color: var(--gold); }
+
+        /* === PERSONALIZAÇÕES === */
+        .personalizacao-section { margin-bottom: var(--space-xl); }
+        .personalizacao-section h3 {
+            font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--gold); margin-bottom: var(--space-md);
+        }
+        .temas-grid, .avatares-grid {
+            display: flex; gap: var(--space-md); flex-wrap: wrap;
+        }
+        .tema-option, .avatar-option {
+            padding: var(--space-md) var(--space-lg);
+            border: 2px solid var(--line); border-radius: 12px;
+            background: rgba(255,255,255,0.02); cursor: pointer;
+            text-align: center; transition: all var(--duration-fast) ease;
+            min-width: 100px;
+        }
+        .tema-option.selected, .avatar-option.selected {
+            border-color: var(--gold); background: var(--gold-dim);
+        }
+        .tema-option.locked, .avatar-option.locked {
+            opacity: 0.4; cursor: not-allowed;
+        }
+        .tema-nome, .avatar-nome { font-size: 13px; font-weight: 600; }
+        .baralho-custom {
+            border: 1px solid var(--line); border-radius: 12px;
+            padding: var(--space-lg); background: rgba(255,255,255,0.02);
+        }
+        .baralho-counter {
+            font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: var(--space-md);
+        }
+        .baralho-counter strong { color: var(--gold); }
+        .paises-selecao {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: var(--space-sm); max-height: 300px; overflow-y: auto;
+        }
+        .pais-checkbox {
+            display: flex; align-items: center; gap: 8px;
+            padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+            font-size: 12px; cursor: pointer; transition: all var(--duration-fast) ease;
+        }
+        .pais-checkbox:hover { border-color: var(--gold); }
+        .pais-checkbox.selected { border-color: var(--gold); background: var(--gold-dim); }
+        .pais-checkbox input { accent-color: var(--gold); }
+
+        /* Loading / Empty / Error */
+        .state-loading, .state-empty, .state-error {
+            text-align: center; padding: var(--space-2xl); color: var(--muted);
+        }
+        .state-loading__spinner {
+            width: 28px; height: 28px; border: 3px solid var(--line);
+            border-top-color: var(--gold); border-radius: 50%;
+            margin: 0 auto var(--space-md); animation: spin 0.8s linear infinite;
+        }
+
+        /* Notificações toast */
+        .toast-container {
+            position: fixed; bottom: 20px; right: 20px; z-index: 10000;
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .toast {
+            padding: 12px 20px; border-radius: 12px;
+            background: var(--surface); border: 1px solid var(--gold);
+            color: var(--text); font-size: 13px; font-weight: 600;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            animation: slide-up var(--duration-normal) var(--ease-out) both;
+        }
+        .toast.conquista { border-color: var(--gold); }
+        .toast.levelup { border-color: var(--success); }
+
+        @media (max-width: 600px) {
+            .conquistas-grid { grid-template-columns: 1fr; }
+            .colecao-grid { grid-template-columns: repeat(2, 1fr); }
+            .amigos-header { flex-direction: column; }
+            .lb-table { font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-texture" aria-hidden="true"></div>
+    <div class="toast-container" id="toast-container"></div>
+
+    <div class="game-shell progressao-shell">
+        <header class="game-header">
+            <a class="brand" href="index.html">
+                <img src="IMG/imt-logo.png" alt="Logo IMT">
+                <div class="brand-text">
+                    <strong>Instituto Mauá</strong>
+                    <small>Análise e Desenvolvimento de Sistemas</small>
+                </div>
+            </a>
+            <div class="header-actions">
+                <a class="nav-link" href="perfil.html">Perfil</a>
+                <a class="nav-link" href="ranking.html">Ranking</a>
+                <a class="nav-link" href="multiplayer.html">Multiplayer</a>
+            </div>
+        </header>
+
+        <!-- ABAS DE NAVEGAÇÃO -->
+        <nav class="tabs-nav" id="tabs-nav">
+            <button class="tab-btn active" data-tab="conquistas">Conquistas</button>
+            <button class="tab-btn" data-tab="missoes">Missões</button>
+            <button class="tab-btn" data-tab="colecao">Coleção</button>
+            <button class="tab-btn" data-tab="amigos">Amigos</button>
+            <button class="tab-btn" data-tab="leaderboard">Leaderboard</button>
+                        <button class="tab-btn" data-tab="personalizacao">Personalização</button>
+        </nav>
+
+        <!-- PAINEL: CONQUISTAS -->
+        <section class="tab-panel active" id="panel-conquistas">
+            <div class="panel-card">
+                <div class="panel-title">
+                    <div class="panel-title__icon">🏆</div>
+                    Conquistas
+                </div>
+                <div id="conquistas-content">
+                    <div class="state-loading"><div class="state-loading__spinner"></div>Carregando conquistas...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAINEL: MISSÕES -->
+        <section class="tab-panel" id="panel-missoes">
+            <div class="panel-card">
+                <div class="panel-title">
+                    <div class="panel-title__icon">📋</div>
+                    Missões
+                </div>
+                <div id="missoes-content">
+                    <div class="state-loading"><div class="state-loading__spinner"></div>Carregando missões...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAINEL: COLEÇÃO -->
+        <section class="tab-panel" id="panel-colecao">
+            <div class="panel-card">
+                <div class="panel-title">
+                    <div class="panel-title__icon">🃏</div>
+                    Coleção de Cartas
+                </div>
+                <div id="colecao-content">
+                    <div class="state-loading"><div class="state-loading__spinner"></div>Carregando coleção...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAINEL: AMIGOS -->
+        <section class="tab-panel" id="panel-amigos">
+            <div class="panel-card">
+                <div class="panel-title">
+                    <div class="panel-title__icon">👥</div>
+                    Amigos
+                </div>
+                <div id="amigos-content">
+                    <div class="state-loading"><div class="state-loading__spinner"></div>Carregando amigos...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAINEL: LEADERBOARD -->
+        <section class="tab-panel" id="panel-leaderboard">
+            <div class="panel-card">
+                <div class="panel-title">
+                    <div class="panel-title__icon">📊</div>
+                    Leaderboards
+                </div>
+                <div id="leaderboard-content">
+                    <div class="state-loading"><div class="state-loading__spinner"></div>Carregando ranking...</div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- PAINEL: PERSONALIZAÇÃO -->
+        <section class="tab-panel" id="panel-personalizacao">
+            <div class="panel-card">
+                <div class="panel-title">
+                    <div class="panel-title__icon">🎨</div>
+                    Personalização
+                </div>
+                <div id="personalizacao-content">
+                    <div class="state-loading"><div class="state-loading__spinner"></div>Carregando personalizações...</div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="game-footer">
+            <span>Super Trunfo · Mauá</span>
+            <span>Sistema de Progressão & Social</span>
+        </footer>
+    </div>
+
+    <script src="/scripts/auth-client.js"></script>
+    <script>
+    // === UTILITÁRIOS ===
+    function escaparHtml(v) {
+        return String(v).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" })[c]);
+    }
+    function formatarData(d) {
+        if (!d) return "--";
+        return new Date(d).toLocaleDateString("pt-BR", { day:"2-digit", month:"short", year:"numeric" });
+    }
+    function mostrarToast(msg, tipo = "info") {
+        const container = document.getElementById("toast-container");
+        const el = document.createElement("div");
+        el.className = `toast ${tipo}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 4000);
+    }
+
+    // === ABAS ===
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+    const loadedTabs = new Set(["conquistas"]);
+
+    tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            tabBtns.forEach(b => b.classList.remove("active"));
+            tabPanels.forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            const tab = btn.dataset.tab;
+            document.getElementById(`panel-${tab}`).classList.add("active");
+            if (!loadedTabs.has(tab)) {
+                loadedTabs.add(tab);
+                carregarAba(tab);
+            }
+        });
+    });
+
+    function carregarAba(tab) {
+        switch(tab) {
+            case "conquistas": carregarConquistas(); break;
+            case "missoes": carregarMissoes(); break;
+            case "colecao": carregarColecao(); break;
+            case "amigos": carregarAmigos(); break;
+            case "leaderboard": carregarLeaderboard("global"); break;
+                        case "personalizacao": carregarPersonalizacoes(); break;
+        }
+    }
+
+    // === CONQUISTAS ===
+    async function carregarConquistas() {
+        const container = document.getElementById("conquistas-content");
+        try {
+            const res = await fetch("/api/conquistas", { credentials: "include" });
+            if (!res.ok) throw new Error("Não autenticado");
+            const dados = await res.json();
+            const desbloqueadas = new Map((dados.conquistas || []).map(c => [c.id, c]));
+
+            const iconMap = { trophy:"🏆", fire:"🔥", crown:"👑", globe:"🌍", star:"⭐", handshake:"🤝", medal:"🎖️", cards:"🃏", users:"👥" };
+
+            let html = `<div class="conquistas-grid">`;
+            for (const def of dados.definicoes) {
+                const tem = desbloqueadas.get(def.id);
+                const cls = tem ? "desbloqueada" : "bloqueada";
+                const icon = iconMap[def.icone] || "🏅";
+                html += `
+                    <div class="conquista-card ${cls}">
+                        <div class="conquista-icon">${icon}</div>
+                        <div class="conquista-info">
+                            <h4>${escaparHtml(def.nome)}</h4>
+                            <p>${escaparHtml(def.descricao)}</p>
+                            ${def.recompensa?.xp ? `<div class="conquista-recompensa">+${def.recompensa.xp} XP</div>` : ""}
+                            ${tem ? `<div class="conquista-data">Desbloqueada em ${formatarData(tem.desbloqueadaEm)}</div>` : ""}
+                        </div>
+                    </div>`;
+            }
+            html += `</div>`;
+            container.innerHTML = html;
+        } catch(e) {
+            container.innerHTML = `<div class="state-error"><p>Não foi possível carregar conquistas.</p><button class="btn btn-secondary btn-sm" onclick="carregarConquistas()">Tentar novamente</button></div>`;
+        }
+    }
+
+    // === MISSÕES ===
+    async function carregarMissoes() {
+        const container = document.getElementById("missoes-content");
+        try {
+            const res = await fetch("/api/missoes", { credentials: "include" });
+            if (!res.ok) throw new Error("Não autenticado");
+            const dados = await res.json();
+
+            function renderLista(lista, tipo) {
+                if (!lista?.length) return `<p class="muted" style="font-size:13px;">Nenhuma missão disponível.</p>`;
+                return lista.map(m => {
+                    const pct = Math.min(100, Math.round((m.progresso / m.meta) * 100));
+                    const concluida = m.concluida;
+                    return `
+                        <div class="missao-item ${concluida ? 'concluida' : ''}">
+                            <div class="missao-progress">
+                                <div class="missao-desc">${escaparHtml(m.descricao)}</div>
+                                <div class="missao-bar"><div class="missao-bar-fill" style="width:${pct}%"></div></div>
+                                <div class="missao-meta">${m.progresso}/${m.meta}</div>
+                            </div>
+                            <div class="missao-xp">+${m.xp} XP</div>
+                            ${concluida && !m.resgatada ? `<button class="btn-resgatar" onclick="resgatarMissao('${m.id}','${tipo}')">Resgatar</button>` : ""}
+                            ${m.resgatada ? `<span style="font-size:11px;color:var(--success);font-weight:700;">✓ Resgatada</span>` : ""}
+                        </div>`;
+                }).join("");
+            }
+
+            container.innerHTML = `
+                <div class="missoes-section">
+                    <h3>Missões Diárias</h3>
+                    ${renderLista(dados.diarias, "diaria")}
+                </div>
+                <div class="missoes-section">
+                    <h3>Missões Semanais</h3>
+                    ${renderLista(dados.semanais, "semanal")}
+                </div>`;
+        } catch(e) {
+            container.innerHTML = `<div class="state-error"><p>Não foi possível carregar missões.</p><button class="btn btn-secondary btn-sm" onclick="carregarMissoes()">Tentar novamente</button></div>`;
+        }
+    }
+
+    async function resgatarMissao(missaoId, tipo) {
+        try {
+            const res = await fetch("/api/missoes/resgatar", {
+                method: "POST", credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ missaoId, tipo })
+            });
+            if (!res.ok) throw new Error("Erro ao resgatar");
+            const dados = await res.json();
+            mostrarToast(`Missão resgatada! +${dados.xp} XP`, "conquista");
+            loadedTabs.delete("missoes");
+            carregarMissoes();
+        } catch(e) {
+            mostrarToast("Erro ao resgatar missão.", "error");
+        }
+    }
+
+    // === COLEÇÃO ===
+    let colecaoDados = null;
+    async function carregarColecao() {
+        const container = document.getElementById("colecao-content");
+        try {
+            const res = await fetch("/api/colecao", { credentials: "include" });
+            if (!res.ok) throw new Error("Não autenticado");
+            colecaoDados = await res.json();
+            renderizarColecao("todas");
+        } catch(e) {
+            container.innerHTML = `<div class="state-error"><p>Não foi possível carregar coleção.</p><button class="btn btn-secondary btn-sm" onclick="carregarColecao()">Tentar novamente</button></div>`;
+        }
+    }
+
+    function renderizarColecao(filtro) {
+        const container = document.getElementById("colecao-content");
+        if (!colecaoDados) return;
+        const desbloqueadas = new Set((colecaoDados.colecao || []).map(c => c.id));
+
+        const defs = colecaoDados.definicoes.filter(d => {
+            if (filtro === "todas") return true;
+            if (filtro === "desbloqueadas") return desbloqueadas.has(d.id);
+            if (filtro === "bloqueadas") return !desbloqueadas.has(d.id);
+            return d.raridade === filtro;
+        });
+
+        let html = `
+            <div class="colecao-filtros">
+                <button class="filtro-btn ${filtro==='todas'?'active':''}" onclick="renderizarColecao('todas')">Todas</button>
+                <button class="filtro-btn ${filtro==='desbloqueadas'?'active':''}" onclick="renderizarColecao('desbloqueadas')">Desbloqueadas</button>
+                <button class="filtro-btn ${filtro==='bloqueadas'?'active':''}" onclick="renderizarColecao('bloqueadas')">Bloqueadas</button>
+                <button class="filtro-btn ${filtro==='comum'?'active':''}" onclick="renderizarColecao('comum')">Comuns</button>
+                <button class="filtro-btn ${filtro==='rara'?'active':''}" onclick="renderizarColecao('rara')">Raras</button>
+                <button class="filtro-btn ${filtro==='lendaria'?'active':''}" onclick="renderizarColecao('lendaria')">Lendárias</button>
+            </div>
+            <div class="colecao-grid">`;
+
+        for (const d of defs) {
+            const tem = desbloqueadas.has(d.id);
+            const raridadeCls = `raridade-${d.raridade}`;
+            const tipoLabel = d.tipo === "historica" ? '<span class="carta-historica">Histórica</span>' : escaparHtml(d.tipo);
+            html += `
+                <div class="carta-colecao ${tem ? 'desbloqueada' : 'bloqueada'}">
+                    <span class="carta-raridade ${raridadeCls}">${escaparHtml(d.raridade)}</span>
+                    <div class="carta-nome">${escaparHtml(d.nome)}</div>
+                    <div class="carta-tipo">${tipoLabel}</div>
+                </div>`;
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+    }
+
+    // === AMIGOS ===
+    async function carregarAmigos() {
+        const container = document.getElementById("amigos-content");
+        try {
+            const res = await fetch("/api/amigos", { credentials: "include" });
+            if (!res.ok) throw new Error("Não autenticado");
+            const dados = await res.json();
+
+            let html = `
+                <div class="amigos-header">
+                    <div class="form-group">
+                        <input class="form-input" id="amigo-login-input" placeholder="Login do jogador..." maxlength="30">
+                    </div>
+                    <button class="btn btn-primary btn-sm" onclick="enviarSolicitacao()">Adicionar Amigo</button>
+                </div>`;
+
+            // Solicitações recebidas
+            if (dados.solicitacoesRecebidas?.length > 0) {
+                html += `<h3 style="font-family:var(--mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:var(--space-md);">Solicitações Recebidas</h3>`;
+                for (const s of dados.solicitacoesRecebidas) {
+                    html += `
+                        <div class="solicitacao-item">
+                            <div class="amigo-avatar">👤</div>
+                            <div class="amigo-info">
+                                <div class="amigo-nome">${escaparHtml(s.nome)}</div>
+                                <div class="amigo-nivel">Nível ${s.nivel}</div>
+                            </div>
+                            <div class="solicitacao-acoes">
+                                <button class="btn-aceitar" onclick="aceitarAmizade('${s.deUsuarioId}')">Aceitar</button>
+                                <button class="btn-recusar" onclick="recusarAmizade('${s.deUsuarioId}')">Recusar</button>
+                            </div>
+                        </div>`;
+                }
+            }
+
+            // Lista de amigos
+            html += `<h3 style="font-family:var(--mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin:var(--space-lg) 0 var(--space-md);">Meus Amigos (${dados.amigos?.length || 0})</h3>`;
+            if (!dados.amigos?.length) {
+                html += `<div class="state-empty"><p>Nenhum amigo ainda. Adicione jogadores pelo login!</p></div>`;
+            } else {
+                for (const a of dados.amigos) {
+                    html += `
+                        <div class="amigo-item">
+                            <div class="amigo-avatar">
+                                👤
+                                <div class="amigo-status ${a.online ? 'online' : 'offline'}"></div>
+                            </div>
+                            <div class="amigo-info">
+                                <div class="amigo-nome">${escaparHtml(a.nome)}</div>
+                                <div class="amigo-nivel">Nível ${a.nivel} · ${a.online ? 'Online' : 'Offline'}</div>
+                            </div>
+                            <div class="amigo-acoes">
+                                <button class="btn-convite" onclick="mostrarToast('Convite enviado!','info')">Convidar</button>
+                                <button class="btn-remover" onclick="removerAmigo('${a.usuarioId}')">Remover</button>
+                            </div>
+                        </div>`;
+                }
+            }
+            container.innerHTML = html;
+        } catch(e) {
+            container.innerHTML = `<div class="state-error"><p>Não foi possível carregar amigos.</p><button class="btn btn-secondary btn-sm" onclick="carregarAmigos()">Tentar novamente</button></div>`;
+        }
+    }
+
+    async function enviarSolicitacao() {
+        const login = document.getElementById("amigo-login-input")?.value?.trim();
+        if (!login) return mostrarToast("Digite o login do jogador.", "error");
+        try {
+            const res = await fetch("/api/amigos/solicitar", {
+                method: "POST", credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ login })
+            });
+            const dados = await res.json();
+            if (!res.ok) return mostrarToast(dados.erro || "Erro ao enviar.", "error");
+            mostrarToast(`Solicitação enviada para ${dados.destinatarioNome}!`, "info");
+            carregarAmigos();
+        } catch(e) { mostrarToast("Erro ao enviar solicitação.", "error"); }
+    }
+
+    async function aceitarAmizade(deUsuarioId) {
+        try {
+            await fetch("/api/amigos/aceitar", {
+                method: "POST", credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ deUsuarioId })
+            });
+            mostrarToast("Amizade aceita!", "conquista");
+            carregarAmigos();
+        } catch(e) { mostrarToast("Erro ao aceitar.", "error"); }
+    }
+
+    async function recusarAmizade(deUsuarioId) {
+        try {
+            await fetch("/api/amigos/recusar", {
+                method: "POST", credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ deUsuarioId })
+            });
+            carregarAmigos();
+        } catch(e) {}
+    }
+
+    async function removerAmigo(amigoId) {
+        if (!confirm("Tem certeza que deseja remover este amigo?")) return;
+        try {
+            await fetch("/api/amigos/remover", {
+                method: "POST", credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ amigoId })
+            });
+            mostrarToast("Amigo removido.", "info");
+            carregarAmigos();
+        } catch(e) { mostrarToast("Erro ao remover.", "error"); }
+    }
+
+    // === LEADERBOARD ===
+    let lbTipoAtual = "global";
+    async function carregarLeaderboard(tipo) {
+        lbTipoAtual = tipo;
+        const container = document.getElementById("leaderboard-content");
+        container.innerHTML = `<div class="state-loading"><div class="state-loading__spinner"></div>Carregando...</div>`;
+        try {
+            const res = await fetch(`/api/leaderboard/${tipo}`, { credentials: "include" });
+            if (!res.ok) throw new Error("Erro");
+            const ranking = await res.json();
+
+            const tipos = [
+                { id:"global", label:"Global" },
+                { id:"xp", label:"Por XP" },
+                { id:"vitorias", label:"Vitórias" },
+                { id:"streak", label:"Sequência" }
+            ];
+
+            let html = `<div class="leaderboard-tabs">`;
+            for (const t of tipos) {
+                html += `<button class="lb-tab ${t.id===tipo?'active':''}" onclick="carregarLeaderboard('${t.id}')">${t.label}</button>`;
+            }
+            html += `</div>`;
+
+            if (!ranking.length) {
+                html += `<div class="state-empty"><p>Nenhum jogador no ranking ainda.</p></div>`;
+            } else {
+                html += `<table class="lb-table"><thead><tr><th>#</th><th>Jogador</th><th>Nível</th><th>Valor</th></tr></thead><tbody>`;
+                for (const j of ranking) {
+                    const posClass = j.posicao <= 3 ? `top${j.posicao}` : "";
+                    const valor = tipo === "vitorias" ? j.vitorias : tipo === "streak" ? j.melhorStreak : j.xp;
+                    html += `<tr>
+                        <td class="lb-pos ${posClass}">${j.posicao}</td>
+                        <td class="lb-nome">${escaparHtml(j.nome)}</td>
+                        <td>${j.nivel}</td>
+                        <td class="lb-valor">${typeof valor === 'number' ? valor.toLocaleString('pt-BR') : valor}</td>
+                    </tr>`;
+                }
+                html += `</tbody></table>`;
+            }
+            container.innerHTML = html;
+        } catch(e) {
+            container.innerHTML = `<div class="state-error"><p>Erro ao carregar leaderboard.</p><button class="btn btn-secondary btn-sm" onclick="carregarLeaderboard('${tipo}')">Tentar</button></div>`;
+        }
+    }
+
+
+    // === PERSONALIZAÇÕES ===
+    let personalizacoesDados = null;
+    async function carregarPersonalizacoes() {
+        const container = document.getElementById("personalizacao-content");
+        try {
+            const res = await fetch("/api/personalizacoes", { credentials: "include" });
+            if (!res.ok) throw new Error("Não autenticado");
+            personalizacoesDados = await res.json();
+            renderizarPersonalizacoes();
+        } catch(e) {
+            container.innerHTML = `<div class="state-error"><p>Erro ao carregar personalizações.</p><button class="btn btn-secondary btn-sm" onclick="carregarPersonalizacoes()">Tentar</button></div>`;
+        }
+    }
+
+    function renderizarPersonalizacoes() {
+        const container = document.getElementById("personalizacao-content");
+        if (!personalizacoesDados) return;
+        const d = personalizacoesDados;
+
+        const temaLabels = { neon: "Neon", retro: "Retrô", minimalista: "Minimalista" };
+        const avatarLabels = { default: "Padrão", globe: "Globo", trophy: "Troféu", star: "Estrela", crown: "Coroa", shield: "Escudo" };
+
+        let html = `
+            <div class="personalizacao-section">
+                <h3>Tema Visual</h3>
+                <div class="temas-grid">`;
+        for (const t of d.temasDisponiveis) {
+            const sel = d.tema === t ? "selected" : "";
+            const locked = !d.temasDesbloqueados.includes(t) ? "locked" : "";
+            html += `<div class="tema-option ${sel} ${locked}" onclick="selecionarTema('${t}')">
+                <div class="tema-nome">${temaLabels[t] || t}</div>
+                ${locked ? '<div style="font-size:10px;color:var(--muted);margin-top:4px;">🔒 Bloqueado</div>' : ''}
+            </div>`;
+        }
+        html += `</div></div>
+
+            <div class="personalizacao-section">
+                <h3>Avatar</h3>
+                <div class="avatares-grid">`;
+        for (const a of d.avataresPadrao) {
+            const sel = d.avatar === a ? "selected" : "";
+            const locked = !d.avataresDesbloqueados.includes(a) ? "locked" : "";
+            html += `<div class="avatar-option ${sel} ${locked}" onclick="selecionarAvatar('${a}')">
+                <div class="avatar-nome">${avatarLabels[a] || a}</div>
+                ${locked ? '<div style="font-size:10px;color:var(--muted);margin-top:4px;">🔒</div>' : ''}
+            </div>`;
+        }
+        html += `</div></div>
+
+            <div class="personalizacao-section">
+                <h3>Baralho Customizado</h3>
+                <div class="baralho-custom">
+                    <div class="baralho-counter">Selecionados: <strong id="baralho-count">${d.baralhoCustomizado?.length || 0}</strong>/20 (mínimo 4)</div>
+                    <div class="paises-selecao" id="paises-selecao">
+                        <p class="muted" style="font-size:12px;">Carregando países...</p>
+                    </div>
+                    <button class="btn btn-primary btn-sm" style="margin-top:var(--space-md);" onclick="salvarBaralho()">Salvar Baralho</button>
+                </div>
+            </div>`;
+
+        container.innerHTML = html;
+        carregarPaisesParaBaralho(d.baralhoCustomizado || []);
+    }
+
+    async function carregarPaisesParaBaralho(selecionados) {
+        const container = document.getElementById("paises-selecao");
+        try {
+            const res = await fetch("/api/paises");
+            if (!res.ok) throw new Error();
+            const paises = await res.json();
+            window._baralhoSelecionados = new Set(selecionados);
+
+            let html = "";
+            for (const p of paises) {
+                const sel = window._baralhoSelecionados.has(p.codigo) ? "selected" : "";
+                html += `<label class="pais-checkbox ${sel}" onclick="togglePaisBaralho(this, '${p.codigo}')">
+                    <input type="checkbox" ${sel ? 'checked' : ''}> ${escaparHtml(p.nome)}
+                </label>`;
+            }
+            container.innerHTML = html;
+        } catch(e) {
+            container.innerHTML = `<p class="muted" style="font-size:12px;">Erro ao carregar países.</p>`;
+        }
+    }
+
+    function togglePaisBaralho(label, codigo) {
+        if (!window._baralhoSelecionados) return;
+        if (window._baralhoSelecionados.has(codigo)) {
+            window._baralhoSelecionados.delete(codigo);
+            label.classList.remove("selected");
+        } else {
+            if (window._baralhoSelecionados.size >= 20) return mostrarToast("Máximo de 20 países.", "error");
+            window._baralhoSelecionados.add(codigo);
+            label.classList.add("selected");
+        }
+        const countEl = document.getElementById("baralho-count");
+        if (countEl) countEl.textContent = window._baralhoSelecionados.size;
+    }
+
+    async function selecionarTema(tema) {
+        try {
+            const res = await fetch("/api/personalizacoes", {
+                method: "POST", credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ tipo: "tema", valor: tema })
+            });
+            if (!res.ok) { const d = await res.json(); return mostrarToast(d.erro || "Erro", "error"); }
+            mostrarToast("Tema aplicado!", "info");
+            carregarPersonalizacoes();
+        } catch(e) { mostrarToast("Erro ao aplicar tema.", "error"); }
+    }
+
+    async function selecionarAvatar(avatar) {
+        try {
+            const res = await fetch("/api/personalizacoes", {
+                method: "POST", credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ tipo: "avatar", valor: avatar })
+            });
+            if (!res.ok) { const d = await res.json(); return mostrarToast(d.erro || "Erro", "error"); }
+            mostrarToast("Avatar aplicado!", "info");
+            carregarPersonalizacoes();
+        } catch(e) { mostrarToast("Erro ao aplicar avatar.", "error"); }
+    }
+
+    async function salvarBaralho() {
+        const codigos = Array.from(window._baralhoSelecionados || []);
+        try {
+            const res = await fetch("/api/personalizacoes/baralho", {
+                method: "POST", credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ paisesCodigos: codigos })
+            });
+            if (!res.ok) { const d = await res.json(); return mostrarToast(d.erro || "Erro", "error"); }
+            mostrarToast("Baralho customizado salvo!", "conquista");
+        } catch(e) { mostrarToast("Erro ao salvar baralho.", "error"); }
+    }
+
+    // === SOCKET.IO PARA NOTIFICAÇÕES EM TEMPO REAL ===
+    function conectarSocketProgressao() {
+        if (typeof io === "undefined") return;
+        const socket = io();
+        socket.on("progression:levelup", (dados) => {
+            mostrarToast(`Subiu para o nível ${dados.nivelNovo}!`, "levelup");
+        });
+        socket.on("progression:conquista", (dados) => {
+            for (const c of dados.conquistas) {
+                mostrarToast(`Conquista desbloqueada: ${c.nome}!`, "conquista");
+            }
+            loadedTabs.delete("conquistas");
+        });
+        socket.on("progression:carta_desbloqueada", (dados) => {
+            for (const c of dados.cartas) {
+                mostrarToast(`Nova carta: ${c.nome}!`, "conquista");
+            }
+            loadedTabs.delete("colecao");
+        });
+        socket.on("friend:notification", (dados) => {
+            if (dados.tipo === "solicitacao") {
+                mostrarToast(`${dados.deNome} enviou solicitação de amizade!`, "info");
+                loadedTabs.delete("amigos");
+            }
+        });
+    }
+
+    // Inicialização
+    carregarConquistas();
+    conectarSocketProgressao();
+    </script>
+    <script src="https://cdn.socket.io/4.8.4/socket.io.min.js"></script>
+    <script src="JS/chatbot.js"></script>
+    <div vw class="enabled">
+      <div vw-access-button class="active"></div>
+      <div vw-plugin-wrapper>
+        <div class="vw-plugin-top-wrapper"></div>
+      </div>
+    </div>
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+    <script>new window.VLibras.Widget('https://vlibras.gov.br/app');</script>
+</body>
+</html>

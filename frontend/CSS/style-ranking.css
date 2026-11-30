@@ -1,0 +1,406 @@
+/* ============================================================================
+   RANKING — Alinhado ao design system game-core.css
+   Paleta: Midnight Navy + Gold/Amber (herdada de :root em game-core.css)
+   ============================================================================ */
+
+.ranking-main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-2xl) 0;
+}
+
+.ranking-header {
+    text-align: center;
+    margin-bottom: var(--space-2xl);
+}
+
+.ranking-header h1 {
+    font-family: var(--display);
+    font-size: clamp(36px, 6vw, 56px);
+    margin-top: var(--space-sm);
+    background: linear-gradient(135deg, var(--text) 30%, var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.ranking-desc {
+    color: var(--muted);
+    font-size: 15px;
+    margin-top: var(--space-sm);
+    max-width: 400px;
+}
+
+/* === PODIUM TOP 3 === */
+.podium {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
+    align-items: end;
+    gap: var(--space-md);
+    width: 100%;
+    max-width: 700px;
+    margin-bottom: var(--space-2xl);
+    padding: 0 var(--space-md);
+}
+
+.podium__slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-lg) var(--space-md);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: linear-gradient(160deg, var(--surface-raised), var(--ink-raised));
+    transition: all var(--duration-normal) var(--ease-out);
+}
+
+.podium__slot:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-4px);
+}
+
+.podium__slot--first {
+    border-color: var(--line-accent);
+    background: linear-gradient(160deg, var(--surface-raised), rgba(212, 175, 96, 0.08));
+    padding: var(--space-xl) var(--space-md);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3), 0 0 0 1px var(--gold-dim);
+}
+
+.podium__slot--first:hover {
+    border-color: var(--gold);
+    box-shadow: 0 20px 56px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--gold-dim), 0 0 40px var(--gold-dim);
+}
+
+.podium__medal {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    background: var(--surface);
+}
+
+.podium__medal--gold {
+    width: 52px;
+    height: 52px;
+    border-color: var(--gold);
+    color: var(--gold);
+    background: var(--gold-dim);
+    font-size: 20px;
+    box-shadow: 0 0 20px var(--gold-dim);
+}
+
+.podium__name {
+    font-family: var(--display);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    text-align: center;
+    line-height: 1.2;
+    word-break: break-word;
+}
+
+.podium__slot--first .podium__name {
+    font-size: 20px;
+    color: var(--gold);
+}
+
+.podium__score {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+}
+
+.podium__slot--first .podium__score {
+    color: var(--gold-bright);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* === TABLE CONTAINER === */
+.table-container {
+    width: 100%;
+    max-width: 700px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: linear-gradient(160deg, var(--surface-raised), var(--ink-raised));
+    padding: var(--space-lg) var(--space-xl);
+    margin-bottom: var(--space-xl);
+    overflow: hidden;
+}
+
+#ranking-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#ranking-table th,
+#ranking-table td {
+    padding: 14px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+}
+
+#ranking-table tr:last-child td {
+    border-bottom: none;
+}
+
+#ranking-table thead th {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-bottom: var(--space-md);
+}
+
+#ranking-table tbody td {
+    font-size: 14px;
+    color: var(--text-secondary);
+    transition: background var(--duration-fast) ease;
+}
+
+#ranking-table tbody tr:hover td {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.col-pos {
+    width: 60px;
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.col-nome {
+    font-weight: 600;
+    color: var(--text);
+}
+
+.col-partidas {
+    width: 100px;
+    text-align: right;
+    font-family: var(--mono);
+    color: var(--text-secondary);
+}
+
+thead .col-partidas {
+    text-align: right;
+}
+
+/* Linha do jogador logado */
+.linha-destaque td {
+    color: var(--gold) !important;
+    background: var(--gold-dim) !important;
+}
+
+.linha-destaque .col-pos {
+    color: var(--gold) !important;
+}
+
+/* === STATUS MESSAGE === */
+.ranking-status {
+    margin-top: var(--space-md);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 12px;
+    text-align: center;
+    letter-spacing: 0.04em;
+}
+
+.ranking-status[data-state="error"] {
+    color: var(--danger);
+}
+
+.ranking-status[data-state="empty"] {
+    color: var(--warning);
+}
+
+/* === LOADING STATE === */
+.ranking-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-2xl) 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.ranking-loading__spinner {
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--line);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* === EMPTY STATE === */
+.ranking-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-2xl) var(--space-lg);
+    text-align: center;
+}
+
+.ranking-empty__icon {
+    width: 64px;
+    height: 64px;
+    border: 2px dashed var(--line-strong);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-family: var(--display);
+    font-size: 28px;
+    color: var(--line-strong);
+}
+
+.ranking-empty__title {
+    font-family: var(--display);
+    font-size: 20px;
+    color: var(--text);
+}
+
+.ranking-empty__desc {
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 300px;
+}
+
+/* === ERROR STATE === */
+.ranking-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-2xl) var(--space-lg);
+    text-align: center;
+    border: 1px solid rgba(199, 107, 92, 0.3);
+    border-radius: 14px;
+    background: rgba(199, 107, 92, 0.06);
+}
+
+.ranking-error__icon {
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--danger);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--danger);
+    font-size: 24px;
+}
+
+.ranking-error__title {
+    font-family: var(--display);
+    font-size: 18px;
+    color: var(--danger);
+}
+
+.ranking-error__desc {
+    color: var(--text-secondary);
+    font-size: 14px;
+    max-width: 320px;
+}
+
+.ranking-error__retry {
+    margin-top: var(--space-sm);
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 768px) {
+    .podium {
+        gap: var(--space-sm);
+        padding: 0 var(--space-sm);
+    }
+
+    .podium__slot {
+        padding: var(--space-md) var(--space-sm);
+    }
+
+    .podium__slot--first {
+        padding: var(--space-lg) var(--space-sm);
+    }
+
+    .podium__name {
+        font-size: 13px;
+    }
+
+    .podium__slot--first .podium__name {
+        font-size: 16px;
+    }
+
+    .table-container {
+        padding: var(--space-md);
+    }
+
+    #ranking-table th,
+    #ranking-table td {
+        padding: 12px 8px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 480px) {
+    .podium {
+        grid-template-columns: 1fr;
+        gap: var(--space-sm);
+        max-width: 320px;
+    }
+
+    .podium__slot--first {
+        order: -1;
+        padding: var(--space-lg);
+    }
+
+    .podium__slot {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: var(--space-md) var(--space-lg);
+    }
+
+    .podium__medal {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+
+    .podium__medal--gold {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+
+    .podium__name {
+        flex: 1;
+        text-align: left;
+        padding: 0 var(--space-md);
+    }
+
+    .podium__slot--first .podium__name {
+        font-size: 18px;
+    }
+
+    .col-pos {
+        width: 48px;
+    }
+
+    .col-partidas {
+        width: 80px;
+    }
+}

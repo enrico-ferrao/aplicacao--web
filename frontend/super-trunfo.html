@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080c14">
+    <title>Super Trunfo Países | Single Player</title>
+    <link rel="icon" href="IMG/imt-logo.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="CSS/game-core.css">
+    <style>
+        /* Single Player specific overrides */
+        .game-intro {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: var(--space-lg);
+            padding: var(--space-xl) 0 var(--space-md);
+        }
+
+        .game-intro h1 span { color: var(--gold); }
+
+        .game-summary {
+            max-width: 320px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* Enhanced battlefield for single player */
+        .battlefield {
+            grid-template-columns: 1fr 60px 1fr 90px;
+            align-items: stretch;
+        }
+
+        .contestant--player {
+            transform: scale(1.02);
+            z-index: 2;
+        }
+
+        .contestant--bot {
+            opacity: 0.92;
+            transform: scale(0.92);
+            transform-origin: center;
+        }
+
+        /* Hand styling with fan effect */
+        .hand-cards {
+            justify-content: center;
+            padding: var(--space-md) var(--space-sm) var(--space-xl);
+        }
+
+        .hand-card {
+            margin-left: -20px;
+            transform: translateY(var(--card-offset, 0)) rotate(var(--card-rotation, 0deg));
+            transform-origin: bottom center;
+        }
+
+        .hand-card:first-child { margin-left: 0; }
+
+        .hand-card:hover:not(:disabled) {
+            transform: translateY(-18px) rotate(0) scale(1.08);
+            z-index: 100;
+        }
+
+        .hand-card.is-selected {
+            transform: translateY(-24px) rotate(0) scale(1.1);
+            border-color: var(--gold);
+            box-shadow: 0 20px 50px rgba(212, 175, 96, 0.3);
+            z-index: 101;
+        }
+
+        .hand-card.is-won {
+            animation: card-won-pulse 800ms var(--ease-spring) both;
+        }
+
+        @keyframes card-won-pulse {
+            0% { transform: scale(0.9); border-color: var(--player); }
+            50% { transform: scale(1.15); box-shadow: 0 0 30px var(--player-glow); }
+            100% { transform: scale(1); }
+        }
+
+        /* Bot hand (face-down stack) */
+        .bot-hand-area {
+            position: relative;
+            min-height: 120px;
+            padding: var(--space-sm) 0;
+        }
+
+        .bot-hand {
+            position: relative;
+            height: 100px;
+            display: block;
+        }
+
+        .bot-hand-card {
+            position: absolute;
+            width: 70px;
+            height: 98px;
+            border-radius: 8px;
+            transform: rotate(var(--card-rotation, 0deg));
+            transform-origin: bottom center;
+            transition: all var(--duration-normal) var(--ease-out);
+        }
+
+        /* Game actions area */
+        .game-actions {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-md);
+            margin-top: var(--space-lg);
+            min-height: 56px;
+        }
+
+        .round-message {
+            text-align: center;
+            min-height: 24px;
+            margin-top: var(--space-sm);
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 900px) {
+            .battlefield {
+                grid-template-columns: 1fr;
+                gap: var(--space-lg);
+            }
+
+            .contestant--player,
+            .contestant--bot {
+                transform: none;
+                opacity: 1;
+            }
+
+            .power-control {
+                width: 100%;
+                max-width: 320px;
+                margin: 0 auto;
+                flex-direction: row;
+                min-height: 56px;
+            }
+
+            .hand-card {
+                margin-left: -12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .game-intro {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .hand-card {
+                flex: 0 0 110px;
+                min-height: 160px;
+            }
+        }
+    </style>
+<link rel="stylesheet" href="CSS/chatbot.css">
+</head>
+<body>
+    <div class="page-texture" aria-hidden="true"></div>
+
+    <div class="game-shell">
+        <header class="game-header">
+            <a class="brand" href="index.html">
+                <img src="IMG/imt-logo.png" alt="Logo IMT">
+                <div class="brand-text">
+                    <strong>Mauá</strong>
+                    <small>Análise e Desenvolvimento</small>
+                </div>
+            </a>
+            <div class="header-actions">
+                <span id="account-name" style="color: var(--gold); font-size: 13px; font-weight: 600;" hidden></span>
+                <a class="nav-link" href="perfil.html">Meu Perfil</a>
+                <button id="account-login" class="nav-link" type="button">Entrar</button>
+                <button id="account-logout" class="nav-link" type="button" hidden>Sair</button>
+                <a class="nav-link" href="index.html">← Início</a>
+            </div>
+        </header>
+
+        <main>
+            <section class="game-intro">
+                <div>
+                    <p class="eyebrow">Duelo de Cartas · Single Player</p>
+                    <h1>SUPER TRUNFO <span>MUNDIAL</span></h1>
+                </div>
+                <p class="game-summary">Super Trunfo tradicional: use a carta do topo da sua pilha, escolha o atributo e conquiste todas as cartas do adversário.</p>
+            </section>
+
+            <!-- Scoreboard -->
+            <div class="match-strip" aria-label="Placar da partida">
+                <div class="match-strip__item">
+                    <span class="match-strip__label">Sua Pilha</span>
+                    <strong class="match-strip__value match-strip__value--player" id="player-count">0</strong>
+                </div>
+                <div class="match-strip__item">
+                    <span class="match-strip__label">Vitórias</span>
+                    <strong class="match-strip__value">
+                        <span id="player-score" style="color: var(--player)">0</span>
+                        <span style="color: var(--muted); font-size: 14px;">:</span>
+                        <span id="bot-score" style="color: var(--opponent)">0</span>
+                    </strong>
+                </div>
+                <div class="match-strip__item">
+                    <span class="match-strip__label">Rodada</span>
+                    <strong class="match-strip__value match-strip__value--gold" id="round-number">--</strong>
+                </div>
+                <div class="match-strip__item">
+                    <span class="match-strip__label">Mão do Bot</span>
+                    <strong class="match-strip__value match-strip__value--opponent" id="bot-count">0</strong>
+                </div>
+            </div>
+
+            <!-- Status bar -->
+            <div class="status-bar" id="turn-status" role="status" aria-live="polite">
+                Carregando baralho...
+            </div>
+
+            <!-- Bot hand (face-down) -->
+            <div class="bot-hand-area">
+                <div class="hand-section__header">
+                    <h3 class="hand-section__title">Mão do Bot Mauá</h3>
+                    <span class="hand-section__count" id="bot-hand-count">0 cartas</span>
+                </div>
+                <div class="bot-hand" id="bot-hand" role="img" aria-label="Cartas do bot viradas para baixo"></div>
+            </div>
+
+            <!-- Battlefield -->
+            <section class="table-scene" aria-label="Campo de batalha">
+                <div class="battlefield">
+                    <!-- Player card -->
+                    <div class="contestant contestant--player">
+                        <div class="contestant__label">
+                            <span class="contestant__avatar">J</span>
+                            <div>
+                                <strong>JOGADOR</strong>
+                                <span class="muted" style="font-size: 10px; display: block;">Escolha carta e atributo</span>
+                            </div>
+                        </div>
+                        <div class="card-mount" id="player-card">
+                            <div class="card-placeholder">
+                                <span>Sua Carta</span>
+                                <strong>—</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VS badge -->
+                    <div class="versus-badge" aria-hidden="true">VS</div>
+
+                    <!-- Bot card -->
+                    <div class="contestant contestant--bot">
+                        <div class="contestant__label">
+                            <span class="contestant__avatar">B</span>
+                            <div>
+                                <strong>BOT MAUÁ</strong>
+                                <span class="muted" style="font-size: 10px; display: block;">IA adversária</span>
+                            </div>
+                        </div>
+                        <div class="card-mount" id="bot-card">
+                            <div class="card-placeholder">
+                                <span>Oculto</span>
+                                <strong>?</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Power control -->
+                    <button class="power-control" id="power-button" type="button" aria-pressed="false" disabled>
+                        <span class="power-control__multiplier">×2</span>
+                        <span class="power-control__label" id="power-action">Ativar Poder</span>
+                        <span class="power-control__desc" id="power-label">Sem carga</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Player hand -->
+            <section class="hand-section">
+                <div class="hand-section__header">
+                    <h3 class="hand-section__title">Sua Mão</h3>
+                    <span class="hand-section__count" id="hand-count">0 cartas</span>
+                </div>
+                <div class="hand-cards" id="player-hand" role="group" aria-label="Selecione uma carta">
+                    <p class="muted" style="padding: 20px;">As cartas serão distribuídas aqui.</p>
+                </div>
+            </section>
+
+            <!-- Actions -->
+            <section class="game-actions">
+                <button class="btn btn-primary" id="deal-button" type="button" disabled>Carregando...</button>
+                <button class="btn btn-secondary" id="continue-button" type="button" hidden>Próxima Disputa</button>
+            </section>
+
+            <p class="round-message" id="round-message" role="status" aria-live="polite"></p>
+        </main>
+
+        <footer class="game-footer">
+            <span>Território · População · PIB · Armamento · Soft Power</span>
+            <span>Banco Mundial · Brand Finance 2026</span>
+        </footer>
+    </div>
+
+    <!-- Attribute selection / Battle result dialog -->
+    <dialog class="attribute-dialog" id="attribute-dialog" aria-labelledby="attribute-dialog-title">
+        <p class="dialog__eyebrow" id="attribute-dialog-chooser"></p>
+        <h2 class="dialog__title" id="attribute-dialog-title"></h2>
+        <p class="dialog__desc" id="attribute-dialog-description"></p>
+
+        <div class="battle-result" id="attribute-dialog-battle" hidden>
+            <div class="battle-contender battle-contender--player" id="battle-player">
+                <span>JOGADOR</span>
+                <strong id="battle-player-value"></strong>
+            </div>
+            <span class="battle-vs">VS</span>
+            <div class="battle-contender battle-contender--bot" id="battle-bot">
+                <span>BOT MAUÁ</span>
+                <strong id="battle-bot-value"></strong>
+            </div>
+        </div>
+
+        <div class="winner-banner" id="attribute-dialog-winner" hidden></div>
+
+        <button class="btn btn-primary" id="attribute-dialog-close" type="button" style="width: 100%; margin-top: var(--space-md);">Entendi</button>
+    </dialog>
+
+    <!-- Login dialog -->
+    <dialog class="login-dialog" id="login-dialog" aria-labelledby="login-title">
+        <form class="login-form" id="login-form" style="position: relative;">
+            <button class="login-close" id="login-close" type="button" aria-label="Fechar" style="position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:8px;color:var(--muted);font-size:24px;">×</button>
+            <p class="dialog__eyebrow">Super Trunfo · Mauá</p>
+            <h2 class="dialog__title" id="login-title">Entre para jogar</h2>
+            <p class="dialog__desc">Entre na sua conta para iniciar e registrar partidas.</p>
+            <div class="form-group">
+                <label class="form-label" for="login-name">Login</label>
+                <input class="form-input" id="login-name" name="login" autocomplete="username" maxlength="64" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="login-password">Senha</label>
+                <input class="form-input" id="login-password" name="senha" type="password" autocomplete="current-password" maxlength="256" required>
+            </div>
+            <p class="login-message" id="login-message" role="alert" hidden></p>
+            <button class="btn btn-primary" id="login-submit" type="submit" style="width: 100%;">Entrar</button>
+        </form>
+    </dialog>
+
+    <!-- === SELETOR DE DIFICULDADE DA IA === -->
+    <div style="position:fixed;top:80px;right:16px;z-index:900;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:12px;">
+        <span style="color:var(--muted);font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;">Dificuldade IA:</span>
+        <select id="dificuldade-select" style="background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;font-family:var(--body);cursor:pointer;">
+            <option value="facil">Fácil</option>
+            <option value="medio" selected>Médio</option>
+            <option value="dificil">Difícil</option>
+        </select>
+    </div>
+
+    <!-- === MODAL DO QUIZ PÓS-PARTIDA === -->
+    <dialog id="quiz-dialog" style="border:none;border-radius:18px;background:linear-gradient(145deg,var(--surface-raised),var(--ink-raised));color:var(--text);padding:0;max-width:600px;width:calc(100% - 32px);box-shadow:0 32px 80px rgba(0,0,0,0.5);border:1px solid var(--line);">
+        <div id="quiz-container" style="padding:clamp(20px,4vw,32px);"></div>
+    </dialog>
+
+    <script src="/scripts/auth-client.js"></script>
+    <script src="JS/country-photos.js"></script>
+    <script src="/scripts/logica-super-trunfo.js?v=20261116-redesign"></script>
+
+    <!-- === SCRIPT DO SELETOR DE DIFICULDADE E QUIZ === -->
+    <script>
+    // --- Seletor de Dificuldade da IA ---
+    (function() {
+        const sel = document.getElementById("dificuldade-select");
+        if (!sel) return;
+        // Carregar preferência salva
+        const salva = localStorage.getItem("piads_dificuldade_ia");
+        if (salva && ["facil","medio","dificil"].includes(salva)) sel.value = salva;
+        sel.addEventListener("change", () => {
+            localStorage.setItem("piads_dificuldade_ia", sel.value);
+            // A função definirDificuldadeIA está em logica-super-trunfo.js
+            if (typeof definirDificuldadeIA === "function") definirDificuldadeIA(sel.value);
+        });
+        // Aplicar ao carregar
+        if (typeof definirDificuldadeIA === "function") definirDificuldadeIA(sel.value);
+    })();
+
+    // --- Quiz Pós-Partida ---
+    const quizDialog = document.getElementById("quiz-dialog");
+    const quizContainer = document.getElementById("quiz-container");
+    let quizPerguntas = [];
+    let quizRespostas = [];
+    let quizIndexAtual = 0;
+
+    function escaparHtmlQuiz(v) {
+        return String(v).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" })[c]);
+    }
+
+    /**
+     * Abre o quiz após a partida com os códigos dos países que participaram.
+     * Chamada pela função encerrarPartida() em logica-super-trunfo.js.
+     */
+    async function abrirQuizPais(paisesCodigos) {
+        if (!paisesCodigos || paisesCodigos.length === 0) return;
+        quizRespostas = [];
+        quizIndexAtual = 0;
+
+        try {
+            const res = await fetch(`/api/quiz?codigos=${paisesCodigos.join(",")}&quantidade=5`, { credentials: "include" });
+            if (!res.ok) return; // Não autenticado ou erro → pula quiz silenciosamente
+            const dados = await res.json();
+            if (!dados.perguntas || dados.perguntas.length === 0) return;
+            quizPerguntas = dados.perguntas;
+            renderizarPerguntaQuiz();
+            quizDialog.showModal();
+        } catch (_) { /* falha silenciosa — quiz é opcional */ }
+    }
+
+    function renderizarPerguntaQuiz() {
+        if (quizIndexAtual >= quizPerguntas.length) {
+            enviarRespostasQuiz();
+            return;
+        }
+        const p = quizPerguntas[quizIndexAtual];
+        const catLabels = { geografia:"Geografia", historia:"História", economia:"Economia", cultura:"Cultura", populacao:"População", relacoes_internacionais:"Relações Internacionais" };
+
+        let html = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                <span style="font-family:var(--mono);font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:0.1em;">${escaparHtmlQuiz(catLabels[p.categoria] || p.categoria)}</span>
+                <span style="font-family:var(--mono);font-size:11px;color:var(--muted);">${quizIndexAtual + 1}/${quizPerguntas.length}</span>
+            </div>
+            <h3 style="font-family:var(--display);font-size:20px;margin-bottom:20px;line-height:1.3;">${escaparHtmlQuiz(p.pergunta)}</h3>
+            <div style="display:grid;gap:10px;">`;
+
+        p.alternativas.forEach((alt, i) => {
+            html += `<button class="quiz-alt-btn" data-idx="${i}" style="
+                padding:14px 18px;border:1px solid var(--line);border-radius:12px;
+                background:rgba(255,255,255,0.02);color:var(--text);font-size:14px;
+                text-align:left;cursor:pointer;transition:all 0.15s ease;
+                font-family:var(--body);
+            " onmouseover="this.style.borderColor='var(--gold)';this.style.background='var(--gold-dim)'"
+               onmouseout="this.style.borderColor='var(--line)';this.style.background='rgba(255,255,255,0.02)'"
+            >${escaparHtmlQuiz(alt)}</button>`;
+        });
+
+        html += `</div>
+            <div style="margin-top:20px;display:flex;justify-content:flex-end;gap:10px;">
+                <button id="quiz-pular" style="padding:8px 16px;border-radius:8px;border:1px solid var(--line);color:var(--muted);background:transparent;cursor:pointer;font-size:12px;">Pular Quiz</button>
+            </div>`;
+
+        quizContainer.innerHTML = html;
+
+        // Bind cliques nas alternativas
+        quizContainer.querySelectorAll(".quiz-alt-btn").forEach(btn => {
+            btn.addEventListener("click", () => responderQuiz(parseInt(btn.dataset.idx)));
+        });
+        document.getElementById("quiz-pular").addEventListener("click", () => quizDialog.close());
+    }
+
+    async function responderQuiz(indiceResposta) {
+        const p = quizPerguntas[quizIndexAtual];
+        quizRespostas.push({ paisCodigo: p.paisCodigo, categoria: p.categoria, indiceResposta });
+
+        // Feedback imediato via backend
+        try {
+            const res = await fetch("/api/quiz/responder", {
+                method: "POST", credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ respostas: [{ paisCodigo: p.paisCodigo, categoria: p.categoria, indiceResposta }] })
+            });
+            if (res.ok) {
+                const dados = await res.json();
+                const r = dados.resultados?.[0];
+                if (r) mostrarFeedbackQuiz(r);
+                else avancarQuiz();
+            } else {
+                avancarQuiz();
+            }
+        } catch (_) {
+            avancarQuiz();
+        }
+    }
+
+    function mostrarFeedbackQuiz(resultado) {
+        const cor = resultado.correta ? "var(--success)" : "var(--danger)";
+        const titulo = resultado.correta ? "Correto!" : "Incorreto";
+        const altCorreta = quizPerguntas[quizIndexAtual]?.alternativas?.[resultado.respostaCorreta] || "";
+
+        quizContainer.innerHTML = `
+            <div style="text-align:center;padding:20px 0;">
+                <div style="font-size:40px;margin-bottom:12px;">${resultado.correta ? "✅" : "❌"}</div>
+                <h3 style="font-family:var(--display);font-size:22px;color:${cor};margin-bottom:8px;">${titulo}</h3>
+                ${!resultado.correta ? `<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Resposta correta: <strong style="color:var(--text);">${escaparHtmlQuiz(altCorreta)}</strong></p>` : ""}
+                <p style="font-size:14px;color:var(--text-secondary);line-height:1.6;max-width:440px;margin:0 auto;">${escaparHtmlQuiz(resultado.explicacao)}</p>
+                <button id="quiz-proxima" class="btn btn-primary" style="margin-top:24px;padding:10px 32px;">${quizIndexAtual + 1 >= quizPerguntas.length ? "Ver Resultado" : "Próxima Pergunta"}</button>
+            </div>`;
+
+        document.getElementById("quiz-proxima").addEventListener("click", () => {
+            quizIndexAtual++;
+            renderizarPerguntaQuiz();
+        });
+    }
+
+    function avancarQuiz() {
+        quizIndexAtual++;
+        renderizarPerguntaQuiz();
+    }
+
+    async function enviarRespostasQuiz() {
+        if (quizRespostas.length === 0) { quizDialog.close(); return; }
+
+        try {
+            const res = await fetch("/api/quiz/responder", {
+                method: "POST", credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ respostas: quizRespostas })
+            });
+            if (res.ok) {
+                const dados = await res.json();
+                mostrarResultadoFinalQuiz(dados);
+            } else {
+                quizDialog.close();
+            }
+        } catch (_) {
+            quizDialog.close();
+        }
+    }
+
+    function mostrarResultadoFinalQuiz(dados) {
+        const pct = dados.percentual || 0;
+        const emoji = pct >= 80 ? "🏆" : pct >= 60 ? "⭐" : pct >= 40 ? "📚" : "💪";
+        const msg = pct >= 80 ? "Excelente conhecimento!" : pct >= 60 ? "Muito bom!" : pct >= 40 ? "Bom esforço!" : "Continue aprendendo!";
+
+        quizContainer.innerHTML = `
+            <div style="text-align:center;padding:20px 0;">
+                <div style="font-size:48px;margin-bottom:12px;">${emoji}</div>
+                <h2 style="font-family:var(--display);font-size:28px;margin-bottom:8px;">Quiz Finalizado!</h2>
+                <p style="font-size:16px;color:var(--text-secondary);margin-bottom:20px;">${msg}</p>
+                <div style="display:inline-flex;gap:24px;margin-bottom:24px;">
+                    <div style="text-align:center;">
+                        <div style="font-family:var(--display);font-size:36px;color:var(--gold);">${dados.acertos}/${dados.total}</div>
+                        <div style="font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;">Acertos</div>
+                    </div>
+                    <div style="text-align:center;">
+                        <div style="font-family:var(--display);font-size:36px;color:var(--success);">+${dados.xpGanho}</div>
+                        <div style="font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;">XP Ganho</div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="document.getElementById('quiz-dialog').close()" style="padding:12px 40px;">Fechar</button>
+            </div>`;
+    }
+
+    // Fechar quiz clicando fora
+    quizDialog?.addEventListener("click", (e) => {
+        if (e.target === quizDialog) {
+            quizDialog.close();
+            // Se estiver em modo recorrente, retomar a partida
+            if (typeof concluirQuizSP === "function") concluirQuizSP();
+        }
+    });
+
+    // Hook: quando o botão "Fechar" do resultado final for clicado, retomar a partida
+    const _mostrarResultadoFinalQuizOriginal = mostrarResultadoFinalQuiz;
+    mostrarResultadoFinalQuiz = function(dados) {
+        _mostrarResultadoFinalQuizOriginal(dados);
+        // Rebind do botão de fechar para chamar concluirQuizSP
+        const btnFechar = quizContainer.querySelector(".btn-primary");
+        if (btnFechar && typeof concluirQuizSP === "function") {
+            btnFechar.onclick = () => {
+                quizDialog.close();
+                concluirQuizSP();
+            };
+        }
+    };
+    </script>
+
+<script src="JS/chatbot.js"></script>
+<div vw class="enabled">
+  <div vw-access-button class="active"></div>
+  <div vw-plugin-wrapper>
+    <div class="vw-plugin-top-wrapper"></div>
+  </div>
+</div>
+<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+<script>new window.VLibras.Widget('https://vlibras.gov.br/app');</script>
+</body>
+</html>
